@@ -1,0 +1,26 @@
+# systemd service so the Prefect worker starts automatically whenever the EC2
+# instance starts (useful because lab sessions stop the instance).
+#
+# Install:
+#   sudo cp ec2/prefect-worker.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now prefect-worker
+# Logs:
+#   journalctl -u prefect-worker -f
+#
+# For the Docker worker, change the pool name to ec2-docker-pool.
+
+[Unit]
+Description=Prefect worker for the bank marketing pipeline
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=ec2-user
+WorkingDirectory=/home/ec2-user/api-driven-cloud-native
+ExecStart=/home/ec2-user/venv/bin/prefect worker start --pool ec2-process-pool
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
