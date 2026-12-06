@@ -2,7 +2,7 @@
   "info": {
     "name": "Prefect Cloud API - Bank Marketing DataOps",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Assignment I, Sub-Objective 2. Fill in account_id, workspace_id and api_key in the collection variables."
+    "description": "Assignment I, Sub-Objective 2. Paste your Prefect API key into the api_key collection variable."
   },
   "item": [
     {
@@ -267,117 +267,7 @@
       }
     },
     {
-      "name": "6. Work pools",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Response time < 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}/work_pools/filter",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "work_pools",
-            "filter"
-          ]
-        },
-        "description": "EC2 work pool type and status",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"limit\": 10\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{api_key}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "7. Workers in pool",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Response time < 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}/work_pools/{{work_pool_name}}/workers/filter",
-          "host": [
-            "{{base_url}}"
-          ],
-          "path": [
-            "work_pools",
-            "{{work_pool_name}}",
-            "workers",
-            "filter"
-          ]
-        },
-        "description": "Worker heartbeat from EC2",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"limit\": 10\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{api_key}}",
-              "type": "string"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "name": "8. Recent logs",
+      "name": "6. Recent logs",
       "event": [
         {
           "listen": "test",
@@ -431,7 +321,7 @@
       }
     },
     {
-      "name": "9. Artifacts",
+      "name": "7. Artifacts",
       "event": [
         {
           "listen": "test",
@@ -485,15 +375,14 @@
       }
     },
     {
-      "name": "10. Negative: unknown deployment (404)",
+      "name": "8. Negative: unknown deployment (404)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
-              ""
+              "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));"
             ]
           }
         }
@@ -530,15 +419,14 @@
       }
     },
     {
-      "name": "11. Negative: no API key (401)",
+      "name": "9. Negative: no API key (401)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
-              ""
+              "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));"
             ]
           }
         }
@@ -580,11 +468,11 @@
   "variable": [
     {
       "key": "account_id",
-      "value": "<your-account-id>"
+      "value": "ca4c2399-930f-43e1-9c9a-b9442fd89f72"
     },
     {
       "key": "workspace_id",
-      "value": "<your-workspace-id>"
+      "value": "e2d4a6c3-f631-40cd-b74e-90c5b51c15d7"
     },
     {
       "key": "api_key",
@@ -596,11 +484,7 @@
     },
     {
       "key": "deployment_id",
-      "value": "<paste-from-request-2>"
-    },
-    {
-      "key": "work_pool_name",
-      "value": "ec2-process-pool"
+      "value": "8f9e350d-a2fb-4234-931b-a1026425c3d1"
     }
   ]
 }

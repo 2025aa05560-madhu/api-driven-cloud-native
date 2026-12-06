@@ -109,6 +109,8 @@ the bank can call them first, cut wasted calls and raise its conversion rate.
   activity is visible in Prefect Cloud.
 - **Artifacts on the dashboard:** `run-summary` (markdown), `missing-values` (table) and
   `feature-importance` (table) are published on every run.
+- **Sample:** [`sample_outputs/`](sample_outputs/) holds one run's outputs and the log of
+  the first 24 scheduled runs (13:13 to 14:01 IST, 6 December 2026).
 - **Outputs:** each run writes `summary.json`, `correlation_matrix.csv` and 6 charts to
   `results/outputs/<timestamp>/`; the cleaned and normalized datasets are refreshed in
   `results/latest/`.
@@ -129,10 +131,10 @@ authenticated with a Prefect API key (`Authorization: Bearer <key>`).
 | Artifacts | `POST /artifacts/filter` |
 | Negative tests | Unknown deployment → **404**, no API key → **401** |
 
-- `api/app_details.py` prints flows, deployments (with schedule), recent runs and work pools.
-- `api/prefect-cloud-api.postman_collection.json` has 11 requests with status-code tests.
-  Set `account_id`, `workspace_id`, `api_key` and `deployment_id` in the collection variables.
-  (With `serve.py` there is no work pool, so requests 6 and 7 return empty lists.)
+- `api/app_details.py` prints flows, deployments (with schedule), recent runs, artifacts and log lines.
+- `api/prefect-cloud-api.postman_collection.json` has 9 requests with status-code tests.
+  The account, workspace and deployment IDs are filled in; paste your API key into the
+  `api_key` collection variable.
 
 ---
 
@@ -194,6 +196,7 @@ pipeline.py        Prefect flow: ingest, preprocess, EDA, save
 serve.py           runs the 2-minute schedule on the local machine (used)
 deploy.py          creates the 2-minute deployment for an EC2 worker (alternative)
 data/bank-full.csv dataset (UCI Bank Marketing)
+sample_outputs/    outputs of one scheduled run + log of 24 runs
 requirements.txt
 Dockerfile         runtime image for a Docker worker (alternative)
 ec2/setup.sh       one-time EC2 setup (alternative)

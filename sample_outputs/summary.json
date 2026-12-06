@@ -1,0 +1,377 @@
+{
+  "run_id": "2026-12-06_08-31-26",
+  "generated_at_utc": "2026-12-06T08:31:33.287454+00:00",
+  "rows": 45211,
+  "preprocessing": {
+    "summary_statistics": [
+      {
+        "column": "age",
+        "count": 45211.0,
+        "mean": 40.94,
+        "std": 10.62,
+        "min": 18.0,
+        "25%": 33.0,
+        "50%": 39.0,
+        "75%": 48.0,
+        "max": 95.0
+      },
+      {
+        "column": "balance",
+        "count": 45211.0,
+        "mean": 1362.27,
+        "std": 3044.77,
+        "min": -8019.0,
+        "25%": 72.0,
+        "50%": 448.0,
+        "75%": 1428.0,
+        "max": 102127.0
+      },
+      {
+        "column": "day",
+        "count": 45211.0,
+        "mean": 15.81,
+        "std": 8.32,
+        "min": 1.0,
+        "25%": 8.0,
+        "50%": 16.0,
+        "75%": 21.0,
+        "max": 31.0
+      },
+      {
+        "column": "duration",
+        "count": 45211.0,
+        "mean": 258.16,
+        "std": 257.53,
+        "min": 0.0,
+        "25%": 103.0,
+        "50%": 180.0,
+        "75%": 319.0,
+        "max": 4918.0
+      },
+      {
+        "column": "campaign",
+        "count": 45211.0,
+        "mean": 2.76,
+        "std": 3.1,
+        "min": 1.0,
+        "25%": 1.0,
+        "50%": 2.0,
+        "75%": 3.0,
+        "max": 63.0
+      },
+      {
+        "column": "pdays",
+        "count": 45211.0,
+        "mean": 40.2,
+        "std": 100.13,
+        "min": -1.0,
+        "25%": -1.0,
+        "50%": -1.0,
+        "75%": -1.0,
+        "max": 871.0
+      },
+      {
+        "column": "previous",
+        "count": 45211.0,
+        "mean": 0.58,
+        "std": 2.3,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 275.0
+      }
+    ],
+    "data_types": {
+      "age": "int64",
+      "job": "str",
+      "marital": "str",
+      "education": "str",
+      "default": "str",
+      "balance": "int64",
+      "housing": "str",
+      "loan": "str",
+      "contact": "str",
+      "day": "int64",
+      "month": "str",
+      "duration": "int64",
+      "campaign": "int64",
+      "pdays": "int64",
+      "previous": "int64",
+      "poutcome": "str",
+      "y": "str"
+    },
+    "unknown_kept_as_category": {
+      "contact": 13020,
+      "poutcome": 36959
+    },
+    "missing_before": {
+      "age": 2247,
+      "job": 288,
+      "education": 1857,
+      "balance": 2277,
+      "campaign": 2273
+    },
+    "imputation": {
+      "age": "median=39",
+      "balance": "median=449",
+      "campaign": "median=2",
+      "job": "mode=blue-collar",
+      "education": "mode=secondary"
+    },
+    "missing_after": 0,
+    "normalization": {
+      "method": "MinMaxScaler",
+      "before": {
+        "age": {
+          "min": 18.0,
+          "max": 95.0,
+          "mean": 40.84
+        },
+        "balance": {
+          "min": -8019.0,
+          "max": 102127.0,
+          "mean": 1316.18
+        },
+        "day": {
+          "min": 1.0,
+          "max": 31.0,
+          "mean": 15.81
+        },
+        "duration": {
+          "min": 0.0,
+          "max": 4918.0,
+          "mean": 258.16
+        },
+        "campaign": {
+          "min": 1.0,
+          "max": 63.0,
+          "mean": 2.73
+        },
+        "pdays": {
+          "min": -1.0,
+          "max": 871.0,
+          "mean": 40.2
+        },
+        "previous": {
+          "min": 0.0,
+          "max": 275.0,
+          "mean": 0.58
+        }
+      },
+      "after": {
+        "age": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.297
+        },
+        "balance": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.085
+        },
+        "day": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.494
+        },
+        "duration": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.052
+        },
+        "campaign": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.028
+        },
+        "pdays": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.047
+        },
+        "previous": {
+          "min": 0.0,
+          "max": 1.0,
+          "mean": 0.002
+        }
+      }
+    }
+  },
+  "eda": {
+    "top_numeric_correlations": {
+      "pdays ~ previous": 0.455,
+      "day ~ campaign": 0.159,
+      "age ~ balance": 0.094,
+      "day ~ pdays": -0.093,
+      "campaign ~ pdays": -0.086
+    },
+    "numeric_vs_target": [
+      {
+        "feature": "duration",
+        "point_biserial_r": 0.3945,
+        "anova_F": 8333.76,
+        "p_value": 0.0
+      },
+      {
+        "feature": "pdays",
+        "point_biserial_r": 0.1036,
+        "anova_F": 490.7,
+        "p_value": 3.790553319477621e-108
+      },
+      {
+        "feature": "previous",
+        "point_biserial_r": 0.0932,
+        "anova_F": 396.44,
+        "p_value": 7.801830349809034e-88
+      },
+      {
+        "feature": "campaign",
+        "point_biserial_r": -0.0724,
+        "anova_F": 237.98,
+        "p_value": 1.487453565099646e-53
+      },
+      {
+        "feature": "balance",
+        "point_biserial_r": 0.0527,
+        "anova_F": 126.02,
+        "p_value": 3.324090141695781e-29
+      },
+      {
+        "feature": "day",
+        "point_biserial_r": -0.0283,
+        "anova_F": 36.36,
+        "p_value": 1.6538801608175642e-09
+      },
+      {
+        "feature": "age",
+        "point_biserial_r": 0.0232,
+        "anova_F": 24.45,
+        "p_value": 7.664426176396522e-07
+      }
+    ],
+    "categorical_vs_target": [
+      {
+        "feature": "poutcome",
+        "chi2": 4391.51,
+        "p_value": 0.0,
+        "cramers_v": 0.3117
+      },
+      {
+        "feature": "month",
+        "chi2": 3061.84,
+        "p_value": 0.0,
+        "cramers_v": 0.2602
+      },
+      {
+        "feature": "contact",
+        "chi2": 1035.71,
+        "p_value": 1.2517383253406373e-225,
+        "cramers_v": 0.1514
+      },
+      {
+        "feature": "housing",
+        "chi2": 874.82,
+        "p_value": 2.918797605076633e-192,
+        "cramers_v": 0.1391
+      },
+      {
+        "feature": "job",
+        "chi2": 830.55,
+        "p_value": 5.575427995540738e-172,
+        "cramers_v": 0.1355
+      },
+      {
+        "feature": "education",
+        "chi2": 223.83,
+        "p_value": 2.482480175572878e-49,
+        "cramers_v": 0.0704
+      },
+      {
+        "feature": "loan",
+        "chi2": 209.62,
+        "p_value": 1.6650611634927562e-47,
+        "cramers_v": 0.0681
+      },
+      {
+        "feature": "marital",
+        "chi2": 196.5,
+        "p_value": 2.1450999986791792e-43,
+        "cramers_v": 0.0659
+      },
+      {
+        "feature": "default",
+        "chi2": 22.2,
+        "p_value": 2.4538606753508356e-06,
+        "cramers_v": 0.0222
+      }
+    ],
+    "subscription_rate_by_age_group": {
+      "18-30": 16.5,
+      "31-45": 9.97,
+      "46-60": 9.84,
+      "60+": 41.98
+    },
+    "subscription_rate_by_balance_quartile": {
+      "Q1 (lowest)": 7.37,
+      "Q2": 11.07,
+      "Q3": 12.61,
+      "Q4 (highest)": 15.91
+    },
+    "encoding": {
+      "binary (yes=1/no=0)": [
+        "default",
+        "housing",
+        "loan"
+      ],
+      "ordinal": {
+        "education": {
+          "primary": 1,
+          "secondary": 2,
+          "tertiary": 3
+        }
+      },
+      "one_hot": [
+        "job",
+        "marital",
+        "contact",
+        "month",
+        "poutcome"
+      ],
+      "encoded_feature_count": 44
+    },
+    "feature_importance_rf_top15": {
+      "duration": 0.4531,
+      "poutcome_success": 0.0736,
+      "contact_unknown": 0.0493,
+      "housing": 0.0428,
+      "pdays": 0.0425,
+      "age": 0.038,
+      "contact_cellular": 0.0283,
+      "previous": 0.0279,
+      "balance": 0.024,
+      "day": 0.0218,
+      "poutcome_unknown": 0.0193,
+      "month_mar": 0.0184,
+      "month_may": 0.0159,
+      "campaign": 0.0152,
+      "month_oct": 0.0142
+    },
+    "mutual_information_top10": {
+      "duration": 0.0731,
+      "pdays": 0.0275,
+      "poutcome_success": 0.0272,
+      "balance": 0.0225,
+      "poutcome_unknown": 0.0211,
+      "contact_unknown": 0.0169,
+      "contact_cellular": 0.0164,
+      "housing": 0.0159,
+      "previous": 0.0135,
+      "age": 0.0107
+    }
+  },
+  "encoded_shape": [
+    45211,
+    44
+  ]
+}

@@ -1,6 +1,7 @@
 """
 Activity 3.1 / 3.2: read key application details from the Prefect Cloud REST API
-and print them. Uses the API URL and key saved by `prefect cloud login`.
+and print them: flows, deployments, recent runs, artifacts
+and logs. Uses the API URL and key saved by `prefect cloud login`.
 
     python api/app_details.py
 """
@@ -37,7 +38,8 @@ def main():
     flows = post("/flows/filter", {"limit": 10})
     deployments = post("/deployments/filter", {"limit": 10})
     runs = post("/flow_runs/filter", {"limit": 10, "sort": "START_TIME_DESC"})
-    pools = post("/work_pools/filter", {"limit": 10})
+    artifacts = post("/artifacts/filter", {"limit": 5, "sort": "CREATED_DESC"})
+    logs = post("/logs/filter", {"limit": 5, "sort": "TIMESTAMP_DESC"})
 
     print("\n1. Flows")
     for f in flows:
@@ -54,10 +56,13 @@ def main():
         print(f"   - {r['name']}  state={r.get('state_type')}  "
               f"start={r.get('start_time')}  duration={r.get('total_run_time')}s")
 
-    print("\n4. Work pools")
-    for p in pools:
-        print(f"   - {p['name']}  type={p['type']}  status={p.get('status')}"
-              f"  paused={p.get('is_paused')}")
+    print("\n4. Latest artifacts")
+    for a in artifacts:
+        print(f"   - {a.get('key')}  type={a.get('type')}  created={a.get('created')}")
+
+    print("\n5. Latest log lines")
+    for line in logs:
+        print(f"   - {line.get('timestamp')}  {line.get('message', '')[:100]}")
 
 
 if __name__ == "__main__":
