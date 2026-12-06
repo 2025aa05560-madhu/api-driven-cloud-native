@@ -44,6 +44,10 @@ EDUCATION_ORDER = {"primary": 1, "secondary": 2, "tertiary": 3}
 SIMULATED_MISSING_COLS = ["age", "balance", "campaign"]
 SIMULATED_MISSING_RATE = 0.05
 RANDOM_SEED = 42
+# 'unknown' means a genuinely missing value in these columns. In 'poutcome' and
+# 'contact' it is a real category (e.g. not contacted in a previous campaign), so
+# it is kept as its own level instead of being imputed.
+UNKNOWN_AS_MISSING_COLS = ["job", "education"]
 
 
 # --------------------------------------------------------------------------- #
@@ -133,8 +137,13 @@ def preprocess(df: pd.DataFrame) -> dict:
     report["data_types"] = dtypes
     logger.info("Data types: %s", json.dumps(dtypes))
 
-    # Missing values: 'unknown' in categorical columns means missing
-    df = df.replace("unknown", np.nan)
+    # Missing values: 'unknown' in job/education means missing
+    for col in UNKNOWN_AS_MISSING_COLS:
+        df[col] = df[col].replace("unknown", np.nan)
+    report["unknown_kept_as_category"] = {
+        c: int((df[c] == "unknown").sum()) for c in ["contact", "poutcome"]}
+    logger.info("'unknown' kept as a category (not imputed): %s",
+                report["unknown_kept_as_category"])
     rng = np.random.default_rng(RANDOM_SEED)
     for col in SIMULATED_MISSING_COLS:
         df[col] = df[col].astype("float64")
@@ -142,7 +151,7 @@ def preprocess(df: pd.DataFrame) -> dict:
         df.loc[mask, col] = np.nan
     missing_before = df.isna().sum()
     report["missing_before"] = missing_before[missing_before > 0].to_dict()
-    logger.info("Missing values before imputation ('unknown' treated as missing, "
+    logger.info("Missing values before imputation ('unknown' in job/education, "
                 "%.0f%% simulated in %s):\n%s",
                 SIMULATED_MISSING_RATE * 100, SIMULATED_MISSING_COLS,
                 missing_before[missing_before > 0].to_string())

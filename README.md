@@ -1,127 +1,212 @@
 # API-driven Cloud Native DataOps - Bank Marketing
 
-AIMLCZG549 **API-driven Cloud Native Solutions**, Assignment I.
+**Course:** AIMLCZG549 - API-driven Cloud Native Solutions (BITS Pilani WILP)
+**Assignment:** Assignment I - Cloud-based Data Science application with a DataOps
+pipeline and API access
 
-A cloud-based data pipeline that ingests the UCI Bank Marketing dataset, preprocesses
-it, runs exploratory data analysis, and saves the results to S3. **Prefect Cloud**
-schedules the pipeline every 2 minutes, logs every step and shows it on a dashboard.
-The pipeline runs on an **AWS EC2** worker. Application details are read through the
-**Prefect Cloud REST API**.
+A data pipeline that ingests the UCI Bank Marketing dataset, preprocesses it, runs
+exploratory data analysis (EDA) and saves the results. **Prefect Cloud** schedules the
+pipeline every 2 minutes, records every run and its logs, and shows them on a cloud
+dashboard. Application details (flows, deployments, runs, logs, artifacts) are read
+through the **Prefect Cloud REST API** and tested with Postman.
 
-## Architecture
+---
+
+## Progress
+
+| # | Activity | Status |
+|---|---|---|
+| 1.1 | Business understanding | Done |
+| 1.2 | Data ingestion (UCI Bank Marketing, 45,211 rows) | Done |
+| 1.3 | Data pre-processing | Done |
+| 1.4 | Exploratory data analysis | Done |
+| 1.5 | DataOps: automated pipeline, every 2 minutes, logs on a cloud dashboard | Done (running on Prefect Cloud) |
+| 3.1 | Retrieve application details via built-in APIs | Script and Postman collection ready |
+| 3.2 | Display at least four application details | Script ready (`api/app_details.py`) |
+| 3.3 | API testing and documentation with an API client | Postman collection ready; screenshots pending |
+
+---
+
+## Architecture (as deployed)
 
 ```
-GitHub repo ──(code pulled each run)──┐
-                                      ▼
-Prefect Cloud  ── schedule (2 min) ──► Prefect worker on EC2 (t3.small)
-  dashboard, logs,                     │   ingest → preprocess → EDA → save
-  artifacts, REST API ◄── logs ────────┘        │                     │
-        ▲                                       ▼                     ▼
-   Postman / app_details.py           s3://<bucket>/raw/   s3://<bucket>/outputs/<run>/
+   GitHub repo (code + dataset)
+            │
+            ▼
+   ┌───────────────────────┐   creates deployment, reports    ┌──────────────────────────┐
+   │ Local machine (Mac)   │   every run, logs, artifacts     │ Prefect Cloud            │
+   │ python serve.py       │ ───────────────────────────────► │ • 2-minute schedule      │
+   │  ingest → preprocess  │ ◄─────────────────────────────── │ • dashboard, run history │
+   │  → EDA → save         │   "run now" every 2 minutes      │ • logs and artifacts     │
+   │ results/outputs/<run> │                                  │ • REST API               │
+   └───────────────────────┘                                  └────────────▲─────────────┘
+                                                                           │
+                                                     Postman / api/app_details.py
 ```
 
-## Business problem (1.1)
+Prefect Cloud is the orchestration layer: it holds the deployment and its schedule,
+triggers every run, stores the logs, and serves the dashboard and the REST API.
+`serve.py` executes each run on the local machine.
+
+---
+
+## 1.1 Business understanding
 
 A Portuguese bank sells term deposits through phone campaigns, and most calls fail.
-The goal is to understand which customers are likely to subscribe (target `y`) so that
-the bank can call them first and reduce wasted calls. Only about 11.7% of customers
-subscribe, so the classes are imbalanced.
+The goal is to find which customers are likely to subscribe (target `y` = yes/no), so
+the bank can call them first, cut wasted calls and raise its conversion rate.
 
-## What the pipeline does
+## 1.2 Data ingestion
 
-| Activity | Implementation (`pipeline.py`) |
+- **Dataset:** UCI Machine Learning Repository - *Bank Marketing* (`bank-full.csv`),
+  stored in `data/bank-full.csv`.
+- **Size:** 45,211 rows × 17 columns (7 numeric, 9 categorical plus the target), semicolon-separated.
+- **Ingest task:** reads the file (a local path, an `http(s)` URL or `s3://` all work),
+  detects the separator, checks that all expected columns are present and logs the shape.
+
+## 1.3 Data pre-processing
+
+| Step | What the pipeline does |
 |---|---|
-| 1.2 Ingestion | Reads `bank-full.csv` (45,211 rows × 17 columns) from S3 and logs its shape and columns |
-| 1.3 Preprocessing | Summary statistics, data types, `"unknown"` → missing, 5% simulated missing values in `age`/`balance`/`campaign` (fixed seed), median imputation for numeric columns, mode for categorical, MinMax normalization |
-| 1.4 EDA | Pearson correlation heatmap, point-biserial and ANOVA (numeric vs `y`), chi-square and Cramér's V (categorical vs `y`), binning (age groups, balance quartiles), encoding (binary, ordinal, one-hot), feature importance (Random Forest and mutual information), univariate and bivariate charts |
-| 1.5 DataOps | Prefect flow with 4 tasks, a deployment on a 120-second interval, logs and artifacts in Prefect Cloud, outputs in S3 |
+| Summary statistics | `describe()` for numeric columns, value counts for `job`, `education`, `y` |
+| Data types | Logs the type of every column |
+| Missing values | `"unknown"` in `job` (288) and `education` (1,857) is treated as missing |
+| Simulated numeric gaps | The dataset has no missing numeric values, so 5% of `age`, `balance` and `campaign` are blanked with a fixed seed (42) to demonstrate imputation |
+| Imputation | Numeric → **median** (age 39, balance 449, campaign 2); categorical → **mode** (job blue-collar, education secondary). Missing after imputation: **0** |
+| "unknown" kept as a category | In `poutcome` (36,959 rows, 82%) and `contact` (13,020 rows) "unknown" means "no previous campaign" or "not recorded", so it is kept as its own level instead of imputed |
+| Normalization | **MinMaxScaler** scales all numeric columns to 0–1 (before and after stats are logged) |
 
-Each run writes `summary.json`, `correlation_matrix.csv` and 6 charts to
-`outputs/<timestamp>/`. The cleaned and normalized datasets are overwritten in
-`latest/`, so the bucket stays small even with a run every 2 minutes.
+## 1.4 Exploratory data analysis
 
-> The dataset has no missing numeric values, so 5% of three numeric columns are
-> blanked out on purpose to demonstrate imputation. `duration` comes out as the top
-> feature, but it is only known after a call ends, so a real model should not use it.
+| Step | What the pipeline does |
+|---|---|
+| Correlation coefficients | Pearson matrix of numeric features plus a heatmap |
+| Numeric vs categorical | Point-biserial correlation and ANOVA F-test of each numeric feature against `y` |
+| Categorical vs categorical | Chi-square test and Cramér's V of each categorical feature against `y` |
+| Binning | `age` → 18–30 / 31–45 / 46–60 / 60+; `balance` → quartiles |
+| Encoding | Binary yes/no → 0/1, `education` → ordinal, other categoricals → one-hot (44 features) |
+| Feature importance | Random Forest importances (balanced classes) plus mutual information |
+| Univariate charts | Histograms of age, balance, duration; counts of `y`, job, marital |
+| Bivariate charts | Duration vs `y` box plot; subscription rate by job, age group and month |
 
-## Setup
+**Key findings on the real data**
+- Only **11.7%** of customers subscribed, so the classes are imbalanced.
+- Customers **over 60** subscribe at **42%**, and those aged 18–30 at 16.5%, versus about 10% for ages 31–60.
+- Subscription rises with balance: **7.4%** in the lowest quartile, **15.9%** in the highest.
+- Strongest categorical links to `y` (Cramér's V): `poutcome` 0.31, `month` 0.26, `contact` 0.15, `housing` 0.14.
+- Strongest numeric correlation: `pdays` ~ `previous` (0.46).
+- Top features (Random Forest): `duration`, `poutcome_success`, `contact_unknown`, `housing`, `pdays`, `age`.
+- **Caveat:** `duration` (call length) is only known after the call ends, so it leaks the
+  outcome and should be left out of a real predictive model.
 
-### 1. Run once on your laptop (optional)
+## 1.5 DataOps
+
+- **Flow** `bank-marketing-dataops` with four tasks: `ingest-data` → `preprocess-data`
+  → `exploratory-data-analysis` → `save-outputs` (with retries on I/O tasks).
+- **Deployment** `bank-pipeline-local-every-2-min` on a **120-second interval**, created
+  by `serve.py`.
+- **Logging:** every task writes its results to the Prefect logger, so each run's full
+  activity is visible in Prefect Cloud.
+- **Artifacts on the dashboard:** `run-summary` (markdown), `missing-values` (table) and
+  `feature-importance` (table) are published on every run.
+- **Outputs:** each run writes `summary.json`, `correlation_matrix.csv` and 6 charts to
+  `results/outputs/<timestamp>/`; the cleaned and normalized datasets are refreshed in
+  `results/latest/`.
+
+---
+
+## Sub-Objective 2: API access
+
+Base URL: `https://api.prefect.cloud/api/accounts/<account_id>/workspaces/<workspace_id>`,
+authenticated with a Prefect API key (`Authorization: Bearer <key>`).
+
+| Application detail | Endpoint |
+|---|---|
+| Flows | `POST /flows/filter` |
+| Deployments and schedule | `POST /deployments/filter`, `GET /deployments/{id}` |
+| Recent flow runs and states | `POST /flow_runs/filter`, `POST /flow_runs/count` |
+| Logs | `POST /logs/filter` |
+| Artifacts | `POST /artifacts/filter` |
+| Negative tests | Unknown deployment → **404**, no API key → **401** |
+
+- `api/app_details.py` prints flows, deployments (with schedule), recent runs and work pools.
+- `api/prefect-cloud-api.postman_collection.json` has 11 requests with status-code tests.
+  Set `account_id`, `workspace_id`, `api_key` and `deployment_id` in the collection variables.
+  (With `serve.py` there is no work pool, so requests 6 and 7 return empty lists.)
+
+---
+
+## How to run
+
+### Local machine with Prefect Cloud (used for this submission)
+Run each line on its own (zsh does not treat a pasted `#` as a comment):
 ```bash
+cd ~/api-driven-cloud-native
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-mkdir data   # copy bank-full.csv into data/
-python pipeline.py --data-source data/bank-full.csv     # results go to results/
+prefect cloud login
+python pipeline.py
+python serve.py
 ```
+`prefect cloud login` asks for your API key (Prefect Cloud → profile → API keys).
+`python pipeline.py` does one test run. `python serve.py` starts the 2-minute schedule;
+keep that terminal open, and run `caffeinate -d` in a second terminal so the Mac stays
+awake. Press `Ctrl+C` to stop.
 
-### 2. Prefect Cloud
-1. Sign up at https://app.prefect.cloud (free) and create a workspace.
-2. Create an API key: profile icon → **API keys**.
-
-### 3. AWS (lab account)
-1. **S3:** create a bucket, for example `bank-dataops-<yourname>`, and upload the dataset
-   to `raw/bank-full.csv`.
-2. **EC2:** launch a **t3.small** with **Amazon Linux 2023**, 8 GB disk, and an IAM
-   instance profile that can read and write S3 (in AWS Academy labs, choose
-   `LabInstanceProfile`). Allow SSH (port 22) from your IP only.
-
-### 4. EC2 worker
+### Alternative: EC2 worker and S3 (if your AWS account allows EC2)
+`deploy.py`, `Dockerfile` and `ec2/` contain an EC2 version: the dataset and outputs in
+S3, and a Prefect worker on EC2 (process or Docker), run as a systemd service.
 ```bash
-ssh -i key.pem ec2-user@<ec2-public-ip>
-sudo dnf install -y git
-git clone https://github.com/2025aa05560-madhu/api-driven-cloud-native.git
-cd api-driven-cloud-native
-bash ec2/setup.sh                 # add --docker for the Docker version
-source ~/venv/bin/activate
-prefect cloud login -k <YOUR_PREFECT_API_KEY>
-
+bash ec2/setup.sh
+prefect cloud login
 prefect work-pool create ec2-process-pool --type process
-python deploy.py --bucket bank-dataops-<yourname> --region us-east-1
-
-# start the worker as a service (restarts automatically when the instance starts)
-sudo cp ec2/prefect-worker.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now prefect-worker
+python deploy.py --bucket <bucket> --region <region>
+sudo cp ec2/prefect-worker.service /etc/systemd/system/ && sudo systemctl enable --now prefect-worker
 ```
-Open Prefect Cloud → **Deployments** → `bank-pipeline-every-2-min`. A new run starts every
-2 minutes. **Runs** shows each run's logs, and **Artifacts** shows the run summary,
-missing-values table and feature-importance table.
 
-### Docker version (optional, more "cloud native")
-```bash
-bash ec2/setup.sh --docker        # installs Docker and builds bank-pipeline:latest
-# log out and back in, then:
-prefect work-pool create ec2-docker-pool --type docker
-python deploy.py --bucket bank-dataops-<yourname> --docker
-# edit ec2/prefect-worker.service: --pool ec2-docker-pool, then install it as above
-```
-Each run then starts in a fresh container. If the container can't get AWS credentials,
-set the instance's metadata hop limit to 2:
-`aws ec2 modify-instance-metadata-options --instance-id <id> --http-put-response-hop-limit 2`.
+---
 
-## API access (Sub-Objective 2)
+## Decisions and issues along the way
 
-- `api/app_details.py` prints flows, deployments (with schedule), recent runs and work
-  pools from the Prefect REST API: `python api/app_details.py`.
-- `api/prefect-cloud-api.postman_collection.json` has 11 requests to import into Postman.
-  Set `account_id`, `workspace_id` and `api_key` in the collection variables. You can find
-  the account and workspace IDs in the URL of the Prefect Cloud dashboard. The collection
-  includes tests for status 200 and two failure cases (404 and 401).
+- **Orchestrator:** Prefect, because the assignment asks for built-in APIs covering
+  "flow" and "deployment", which are Prefect's own terms, and Prefect Cloud provides the
+  cloud dashboard and REST API for free.
+- **Dataset:** UCI Bank Marketing, reused from the earlier *Classification Models
+  Comparison App* project; a clear business problem and a good mix of column types.
+- **Real-data fix:** `"unknown"` in `poutcome`/`contact` is kept as a category, because
+  imputing 82% of a column with its mode would distort it.
+- **S3 output size:** with a run every 2 minutes, only small files are kept per run; the
+  ~5 MB datasets are overwritten in `latest/`.
+- **EC2 blocked:** launching EC2 in the BITS AWS lab account failed with
+  `ec2:RunInstances ... explicit deny in a service control policy` (region ap-south-1).
+  The EC2 files are kept as a documented alternative.
+- **Prefect free tier:** since July 2025 the free Hobby tier favours Prefect-managed
+  execution, so the pipeline is served from the local machine with `flow.serve()`,
+  which Prefect Cloud accepts on the free tier.
 
-## Cost and clean-up
-
-A t3.small costs about $0.02 per hour, so even left on for 3 weeks it uses a small part of
-a $35 lab budget. **Stop** the instance when you're not using it. After you submit, turn off the
-deployment's schedule in the Prefect UI, terminate the instance and empty the bucket.
+---
 
 ## Repository layout
 
 ```
 pipeline.py        Prefect flow: ingest, preprocess, EDA, save
-deploy.py          creates the 2-minute deployment
-Dockerfile         runtime image for the Docker worker
+serve.py           runs the 2-minute schedule on the local machine (used)
+deploy.py          creates the 2-minute deployment for an EC2 worker (alternative)
+data/bank-full.csv dataset (UCI Bank Marketing)
 requirements.txt
-ec2/setup.sh       one-time EC2 setup
-ec2/prefect-worker.service   systemd unit for the worker
-api/app_details.py           reads app details from the REST API
-api/prefect-cloud-api.postman_collection.json
+Dockerfile         runtime image for a Docker worker (alternative)
+ec2/setup.sh       one-time EC2 setup (alternative)
+ec2/prefect-worker.service   systemd unit for the EC2 worker (alternative)
+api/app_details.py           reads application details from the REST API
+api/prefect-cloud-api.postman_collection.json   Postman tests
 ```
+
+## Team
+
+| Member | BITS ID | Contribution |
+|---|---|---|
+| Madhu | 2025AA05560 | |
+| | | |
+| | | |
+| | | |
