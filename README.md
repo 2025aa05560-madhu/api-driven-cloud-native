@@ -21,9 +21,9 @@ through the **Prefect Cloud REST API** and tested with Postman.
 | 1.3 | Data pre-processing | Done |
 | 1.4 | Exploratory data analysis | Done |
 | 1.5 | DataOps: automated pipeline, every 2 minutes, logs on a cloud dashboard | Done (running on Prefect Cloud) |
-| 3.1 | Retrieve application details via built-in APIs | Script and Postman collection ready |
-| 3.2 | Display at least four application details | Script ready (`api/app_details.py`) |
-| 3.3 | API testing and documentation with an API client | Postman collection ready; screenshots pending |
+| 3.1 | Retrieve application details via built-in APIs | Done (Prefect Cloud REST API, all calls HTTP 200) |
+| 3.2 | Display at least four application details | Done (`api/app_details.py` shows five) |
+| 3.3 | API testing and documentation with an API client | Done (Postman: requests 1-7 → 200, 8 → 404, 9 → 401) |
 
 ---
 
