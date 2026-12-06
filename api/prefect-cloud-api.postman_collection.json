@@ -190,10 +190,10 @@
             "filter"
           ]
         },
-        "description": "Latest scheduled runs with state and duration",
+        "description": "Latest finished runs with state and duration (future SCHEDULED runs filtered out)",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"limit\": 10,\n  \"sort\": \"START_TIME_DESC\"\n}",
+          "raw": "{\n  \"limit\": 10,\n  \"sort\": \"START_TIME_DESC\",\n  \"flow_runs\": {\n    \"state\": {\n      \"type\": {\n        \"any_\": [\n          \"COMPLETED\",\n          \"FAILED\",\n          \"RUNNING\"\n        ]\n      }\n    }\n  }\n}",
           "options": {
             "raw": {
               "language": "json"

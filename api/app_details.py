@@ -37,7 +37,10 @@ def main():
 
     flows = post("/flows/filter", {"limit": 10})
     deployments = post("/deployments/filter", {"limit": 10})
-    runs = post("/flow_runs/filter", {"limit": 10, "sort": "START_TIME_DESC"})
+    # only runs that have actually run (Prefect also queues future SCHEDULED runs)
+    runs = post("/flow_runs/filter", {
+        "limit": 10, "sort": "START_TIME_DESC",
+        "flow_runs": {"state": {"type": {"any_": ["COMPLETED", "FAILED", "RUNNING"]}}}})
     artifacts = post("/artifacts/filter", {"limit": 5, "sort": "CREATED_DESC"})
     logs = post("/logs/filter", {"limit": 5, "sort": "TIMESTAMP_DESC"})
 
@@ -51,10 +54,10 @@ def main():
         print(f"   - {d['name']}  status={d.get('status')}  pool={d.get('work_pool_name')}"
               f"  schedule={json.dumps(sched)}")
 
-    print("\n3. Recent flow runs")
+    print("\n3. Recent flow runs (finished or running)")
     for r in runs:
         print(f"   - {r['name']}  state={r.get('state_type')}  "
-              f"start={r.get('start_time')}  duration={r.get('total_run_time')}s")
+              f"start={r.get('start_time')}  duration={round(r.get('total_run_time') or 0, 1)}s")
 
     print("\n4. Latest artifacts")
     for a in artifacts:
