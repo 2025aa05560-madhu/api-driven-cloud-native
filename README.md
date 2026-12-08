@@ -209,7 +209,7 @@ api/prefect-cloud-api.postman_collection.json   Postman tests
 
 | Member | BITS ID | Contribution |
 |---|---|---|
-| Madhu | 2025AA05560 | |
-| | | |
-| | | |
-| | | |
+| Bolla Madhu Babu | 2025AA05560 | Pipeline design and Prefect flow (`pipeline.py`), Prefect Cloud setup and 2-minute deployment (`serve.py`, activity 1.5), GitHub repository, report compilation |
+| Vatturi Sai Pavan Kumar | 2025AB05267 | Business understanding and dataset selection (1.1, 1.2), data pre-processing (1.3) |
+| Bommareddy Veera Jaideep Reddy | 2025AA05628 | Exploratory data analysis (1.4): correlations, statistical tests, binning, encoding, feature importance, charts |
+| Dharmendra Prasad | 2025AB05271 | API access (`api/app_details.py`), Postman collection, testing and documentation (3.1-3.3), video demonstration |

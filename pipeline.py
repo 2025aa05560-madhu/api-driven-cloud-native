@@ -10,7 +10,8 @@ Every task logs its activity to Prefect Cloud; key results are also published
 as Prefect artifacts so they appear on the cloud dashboard.
 
 Run once locally :  python pipeline.py --data-source data/bank-full.csv
-Scheduled runs   :  see deploy.py (every 2 minutes on the EC2 worker)
+Scheduled runs   :  see serve.py (every 2 minutes, reported to Prefect Cloud);
+                    deploy.py is the alternative EC2 worker deployment
 """
 
 import argparse
